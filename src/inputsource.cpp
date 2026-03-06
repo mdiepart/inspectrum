@@ -456,6 +456,12 @@ void InputSource::setSampleRate(double rate)
     invalidate();
 }
 
+void InputSource::setNbChannels(unsigned int n)
+{
+    nbChannels = n;
+    invalidate();
+}
+
 double InputSource::rate()
 {
     return sampleRate;

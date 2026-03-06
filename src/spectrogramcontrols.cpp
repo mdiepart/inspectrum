@@ -41,6 +41,11 @@ SpectrogramControls::SpectrogramControls(const QString & title, QWidget * parent
     sampleRate->setValidator(double_validator);
     layout->addRow(new QLabel(tr("Sample rate:")), sampleRate);
 
+    nbChannels = new QSpinBox();
+    nbChannels->setMinimum(1);
+    nbChannels->setMaximum(8);
+    layout->addRow(new QLabel(tr("Number of channels:")), nbChannels);
+
     // Spectrogram settings
     layout->addRow(new QLabel()); // TODO: find a better way to add an empty row?
     layout->addRow(new QLabel(tr("<b>Spectrogram</b>")));
@@ -142,6 +147,7 @@ void SpectrogramControls::setDefaults()
     QSettings settings;
     int savedSampleRate = settings.value("SampleRate", 8000000).toInt();
     sampleRate->setText(QString::number(savedSampleRate));
+    nbChannels->setValue(settings.value("NbChannels", 1).toUInt());
     fftSizeSlider->setValue(settings.value("FFTSize", 9).toInt());
     powerMaxSlider->setValue(settings.value("PowerMax", 0).toInt());
     powerMinSlider->setValue(settings.value("PowerMin", -100).toInt());

@@ -37,6 +37,7 @@ private:
     QFile *inputFile = nullptr;
     size_t sampleCount = 0;
     double sampleRate = 0.0;
+    unsigned int nbChannels = 1;
     uchar *mmapData = nullptr;
     std::unique_ptr<SampleAdapter> sampleAdapter;
     std::string _fmt;
@@ -54,6 +55,7 @@ public:
         return sampleCount;
     };
     void setSampleRate(double rate);
+    void setNbChannels(unsigned int n);
     void setFormat(std::string fmt);
     double rate();
     bool realSignal() {

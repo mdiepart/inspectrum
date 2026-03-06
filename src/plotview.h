@@ -36,6 +36,7 @@ class PlotView : public QGraphicsView, Subscriber
 public:
     PlotView(InputSource *input);
     void setSampleRate(double rate);
+    void setNbChannels(unsigned int n);
 
 signals:
     void timeSelectionChanged(float time);
@@ -81,6 +82,7 @@ private:
     int powerMax;
     bool cursorsEnabled;
     double sampleRate = 0.0;
+    unsigned int nbChannels = 1;
     bool timeScaleEnabled;
     int scrollZoomStepsAccumulated = 0;
     bool annotationCommentsEnabled;

@@ -44,11 +44,15 @@ int main(int argc, char *argv[])
                                   QCoreApplication::translate("main", "Set file format, options: cfile/cf32/fc32, cf64/fc64, cs32/sc32/c32, cs16/sc16/c16, cs8/sc8/c8, cu8/uc8, f32, f64, s16, s8, u8, sigmf-meta/sigmf-data."),
                                   QCoreApplication::translate("main", "fmt"));
     parser.addOption(formatOption);
+    QCommandLineOption channelsOption(QStringList() << "c" << "channels",
+                                  QCoreApplication::translate("main", "Set the number of channels."),
+                                  QCoreApplication::translate("main", "chan"));
+    parser.addOption(channelsOption);
 
     // Process the actual command line
     parser.process(a);
- 
-    // Check for file format override   
+
+    // Check for file format override
     if(parser.isSet(formatOption)){
         mainWin.setFormat(parser.value(formatOption));
     }
@@ -65,6 +69,16 @@ int main(int argc, char *argv[])
             return 1;
         }
         mainWin.setSampleRate(rate);
+    }
+
+    if (parser.isSet(channelsOption)) {
+        bool ok;
+        auto n = parser.value(channelsOption).toUInt(&ok);
+        if(!ok) {
+            fputs("ERROR: could not parse channels number\n", stderr);
+            return 1;
+        }
+        mainWin.setNbChannels(n);
     }
 
     mainWin.show();

@@ -40,6 +40,7 @@ SpectrogramPlot::SpectrogramPlot(std::shared_ptr<SampleSource<std::complex<float
     powerMax = 0.0f;
     powerMin = -50.0f;
     sampleRate = 0;
+    nbChannels = 1;
     frequencyScaleEnabled = false;
     sigmfAnnotationsEnabled = true;
 
@@ -414,6 +415,11 @@ void SpectrogramPlot::setZoomLevel(int zoom)
 void SpectrogramPlot::setSampleRate(double rate)
 {
     sampleRate = rate;
+}
+
+void SpectrogramPlot::setNbChannels(unsigned int n)
+{
+    nbChannels = n;
 }
 
 void SpectrogramPlot::enableScales(bool enabled)

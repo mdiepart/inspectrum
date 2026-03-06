@@ -37,6 +37,8 @@ public slots:
     void setSampleRate(QString rate);
     void setSampleRate(double rate);
     void setFormat(QString fmt);
+    void setNbChannels(QString n);
+    void setNbChannels(unsigned int n);
     void invalidateEvent() override;
 
 private:

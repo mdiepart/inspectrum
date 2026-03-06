@@ -651,6 +651,16 @@ void PlotView::setSampleRate(double rate)
     emitTimeSelection();
 }
 
+void PlotView::setNbChannels(unsigned int n)
+{
+    nbChannels = n;
+
+    if (spectrogramPlot != nullptr)
+        spectrogramPlot->setNbChannels(n);
+
+    emitTimeSelection();
+}
+
 void PlotView::enableScales(bool enabled)
 {
     timeScaleEnabled = enabled;
