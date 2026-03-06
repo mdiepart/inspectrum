@@ -73,7 +73,7 @@ int main(int argc, char *argv[])
 
     if (parser.isSet(channelsOption)) {
         bool ok;
-        auto n = parser.value(channelsOption).toUInt(&ok);
+        unsigned int n = parser.value(channelsOption).toUInt(&ok);
         if(!ok) {
             fputs("ERROR: could not parse channels number\n", stderr);
             return 1;

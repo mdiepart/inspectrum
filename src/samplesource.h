@@ -50,7 +50,7 @@ protected:
 public:
     virtual ~SampleSource() {};
 
-    virtual std::unique_ptr<T[]> getSamples(size_t start, size_t length) = 0;
+    virtual std::unique_ptr<T[]> getSamples(size_t start, size_t length, unsigned int channel) = 0;
     virtual void invalidateEvent() { };
     virtual size_t count() = 0;
     virtual double rate() = 0;

@@ -88,7 +88,7 @@ void TracePlot::drawTile(QString key, const QRect &rect, range_t<size_t> sampleR
 
     // Is it a 2-channel (complex) trace?
     if (auto src = dynamic_cast<SampleSource<std::complex<float>>*>(sampleSource.get())) {
-        auto samples = src->getSamples(firstSample, length);
+        auto samples = src->getSamples(firstSample, length, 0);
         if (samples == nullptr)
             return;
 
@@ -99,7 +99,7 @@ void TracePlot::drawTile(QString key, const QRect &rect, range_t<size_t> sampleR
 
     // Otherwise is it single channel?
     } else if (auto src = dynamic_cast<SampleSource<float>*>(sampleSource.get())) {
-        auto samples = src->getSamples(firstSample, length);
+        auto samples = src->getSamples(firstSample, length, 0);
         if (samples == nullptr)
             return;
 

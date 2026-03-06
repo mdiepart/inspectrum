@@ -72,6 +72,7 @@ public:
     std::shared_ptr<SampleSource<std::complex<float>>> input() { return inputSource; };
     void setSampleRate(double sampleRate);
     void setNbChannels(unsigned int n);
+    void setChannel(unsigned int channel);
     bool tunerEnabled();
     void enableScales(bool enabled);
     void enableAnnotations(bool enabled);
@@ -103,6 +104,7 @@ private:
     float powerMin;
     double sampleRate;
     unsigned int nbChannels;
+    unsigned int channel;
     bool frequencyScaleEnabled;
     bool sigmfAnnotationsEnabled;
 

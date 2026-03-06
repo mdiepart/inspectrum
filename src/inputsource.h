@@ -27,7 +27,7 @@
 class SampleAdapter {
 public:
     virtual size_t sampleSize() = 0;
-    virtual void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) = 0;
+    virtual void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) = 0;
     virtual ~SampleAdapter() { };
 };
 
@@ -50,7 +50,7 @@ public:
     ~InputSource();
     void cleanup();
     void openFile(const char *filename);
-    std::unique_ptr<std::complex<float>[]> getSamples(size_t start, size_t length);
+    std::unique_ptr<std::complex<float>[]> getSamples(size_t start, size_t length, unsigned int channel);
     size_t count() {
         return sampleCount;
     };
@@ -58,6 +58,7 @@ public:
     void setNbChannels(unsigned int n);
     void setFormat(std::string fmt);
     double rate();
+    unsigned int getNbChannels();
     bool realSignal() {
         return _realSignal;
     };

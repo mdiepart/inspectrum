@@ -46,15 +46,21 @@ PlotView::PlotView(InputSource *input) : cursors(this), viewRange({0, 0})
     enableCursors(false);
     connect(&cursors, &Cursors::cursorsMoved, this, &PlotView::cursorsMoved);
 
-    spectrogramPlot = new SpectrogramPlot(std::shared_ptr<SampleSource<std::complex<float>>>(mainSampleSource));
-    auto tunerOutput = std::dynamic_pointer_cast<SampleSource<std::complex<float>>>(spectrogramPlot->output());
+    std::shared_ptr<SpectrogramPlot> spect;
+
+    for(size_t i = 0; i < nbChannels; i++){
+        spect = std::make_shared<SpectrogramPlot>(std::shared_ptr<SampleSource<std::complex<float>>>(mainSampleSource));
+        spect->setNbChannels(nbChannels);
+        spect->setChannel(i);
+        spectrogramPlots.emplace_back(spect);
+        addPlot(spect);
+    }
+    //auto tunerOutput = std::dynamic_pointer_cast<SampleSource<std::complex<float>>>(spectrogramPlot->output());
 
     enableScales(true);
-
     enableAnnotations(true);
     enableAnnotationCommentsTooltips(true);
 
-    addPlot(spectrogramPlot);
 
     mainSampleSource->subscribe(this);
 }
@@ -63,6 +69,19 @@ void PlotView::addPlot(Plot *plot)
 {
     plots.emplace_back(plot);
     connect(plot, &Plot::repaint, this, &PlotView::repaint);
+}
+
+void PlotView::addPlot(std::shared_ptr<Plot> plot)
+{
+    plots.emplace_back(plot);
+    connect(plot, &Plot::repaint, this, &PlotView::repaint);
+}
+
+
+void PlotView::delPlot(Plot *plot)
+{
+    disconnect(plot, &Plot::repaint, this, &PlotView::repaint);
+    plots.erase(plot);
 }
 
 void PlotView::mouseMoveEvent(QMouseEvent *event)
@@ -168,8 +187,9 @@ void PlotView::contextMenuEvent(QContextMenuEvent * event)
     connect(
         save, &QAction::triggered,
         this, [=]() {
-            if (selectedPlot == spectrogramPlot) {
-                exportSamples(spectrogramPlot->tunerEnabled() ? spectrogramPlot->output() : spectrogramPlot->input());
+            auto found = std::find(spectrogramPlots.begin(), spectrogramPlots.end(), selectedPlot);
+            if (found != spectrogramPlots.end()) {
+                exportSamples(found->tunerEnabled() ? found->output() : found->input());
             } else {
                 exportSamples(src);
             }
@@ -309,7 +329,7 @@ void PlotView::extractSymbols(std::shared_ptr<AbstractSampleSource> src,
     auto floatSrc = std::dynamic_pointer_cast<SampleSource<float>>(src);
     if (!floatSrc)
         return;
-    auto samples = floatSrc->getSamples(selectedSamples.minimum, selectedSamples.length());
+    auto samples = floatSrc->getSamples(selectedSamples.minimum, selectedSamples.length(), 0);
     auto step = (float)selectedSamples.length() / cursors.segments();
     auto symbols = std::vector<float>();
     for (auto i = step / 2; i < selectedSamples.length(); i += step)
@@ -417,7 +437,7 @@ void PlotView::exportSamples(std::shared_ptr<AbstractSampleSource> src)
                 break;
 
             size_t length = std::min(step, end - index);
-            auto samples = sampleSrc->getSamples(index, length);
+            auto samples = sampleSrc->getSamples(index, length, 0);
             if (samples != nullptr) {
                 for (auto i = 0; i < length; i += decimation.value()) {
                     os.write((const char*)&samples[i], sizeof(SOURCETYPE));
@@ -455,15 +475,13 @@ void PlotView::setFFTAndZoom(int size, int zoom)
 {
     auto oldSamplesPerColumn = samplesPerColumn();
 
-    // Set new FFT size
     fftSize = size;
-    if (spectrogramPlot != nullptr)
-        spectrogramPlot->setFFTSize(size);
-
-    // Set new zoom level
     zoomLevel = zoom;
-    if (spectrogramPlot != nullptr)
-        spectrogramPlot->setZoomLevel(zoom);
+
+    for(auto p: spectrogramPlots) {
+        p->setFFTSize(size);
+        p->setZoomLevel(zoom);
+    }
 
     // Update horizontal (time) scrollbar
     horizontalScrollBar()->setSingleStep(10);
@@ -475,16 +493,18 @@ void PlotView::setFFTAndZoom(int size, int zoom)
 void PlotView::setPowerMin(int power)
 {
     powerMin = power;
-    if (spectrogramPlot != nullptr)
-        spectrogramPlot->setPowerMin(power);
+    for(auto p: spetrctogramPlots) {
+        p->setPowerMin(power);
+    }
     updateView();
 }
 
 void PlotView::setPowerMax(int power)
 {
     powerMax = power;
-    if (spectrogramPlot != nullptr)
-        spectrogramPlot->setPowerMax(power);
+    for(auto p: spectrogramPlots) {
+        p->setPowerMax(power);
+    }
     updateView();
 }
 
@@ -645,18 +665,36 @@ void PlotView::setSampleRate(double rate)
 {
     sampleRate = rate;
 
-    if (spectrogramPlot != nullptr)
-        spectrogramPlot->setSampleRate(rate);
+    for(auto p: spectrogramPlots) {
+        p->setSampleRate(rate);
+    }
 
     emitTimeSelection();
 }
 
 void PlotView::setNbChannels(unsigned int n)
 {
-    nbChannels = n;
-
-    if (spectrogramPlot != nullptr)
-        spectrogramPlot->setNbChannels(n);
+    // set the number of channels and go through the plots and spectrogramplots
+    for(auto p: spectrogramPlots){
+        p->setNbChannels(n);
+    }
+    if(n > nbChannels) {
+        // Need to add channels
+        for(size_t i = nbChannels; i < n; i++)
+        {
+            SpectrogramPlot *spect = new SpectrogramPlot(std::shared_ptr<SampleSource<std::complex<float>>>(mainSampleSource)));
+            spect.setNbChannels(nbChannels);
+            spect.setChannel(i);
+            spectrogramPlots.emplace_back(spect);
+            addPlot(spect);
+        }
+        nbChannels = n;
+    }else if(n < nbChannels) {
+        for(size_t i = n; i < nbChannels; i++) {
+            auto p = spectrogramPlots[i];
+            delPlot(p);
+        }
+    }
 
     emitTimeSelection();
 }
@@ -665,16 +703,18 @@ void PlotView::enableScales(bool enabled)
 {
     timeScaleEnabled = enabled;
 
-    if (spectrogramPlot != nullptr)
-        spectrogramPlot->enableScales(enabled);
+    for(auto p: spectrogramPlots) {
+        p->enableScales(enable);
+    }
 
     viewport()->update();
 }
 
 void PlotView::enableAnnotations(bool enabled)
 {
-    if (spectrogramPlot != nullptr)
-        spectrogramPlot->enableAnnotations(enabled);
+    for(auto p: spectrogramPlots) {
+        p->enableAnnotations(enable);
+    }
 
     viewport()->update();
 }

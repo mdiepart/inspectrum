@@ -23,6 +23,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <iostream>
 
 #include <stdexcept>
 #include <algorithm>
@@ -46,9 +47,16 @@ public:
         return sizeof(std::complex<float>);
     }
 
-    void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) override {
+    void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) override {
         auto s = reinterpret_cast<const std::complex<float>*>(src);
-        std::copy(&s[start], &s[start + length], dest);
+        if(skip == 0)
+            std::copy(&s[start], &s[start + length], dest);
+        else {
+            for(size_t in = 0, out = 0; out < length; in += (skip+1), out++)
+            {
+                dest[out] = s[start+in];
+            }
+        }
     }
 };
 
@@ -58,13 +66,20 @@ public:
         return sizeof(std::complex<double>);
     }
 
-    void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) override {
+    void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) override {
         auto s = reinterpret_cast<const std::complex<double>*>(src);
-        std::transform(&s[start], &s[start + length], dest,
-            [](const std::complex<double>& v) -> std::complex<float> {
-                return { static_cast<float>(v.real()) , static_cast<float>(v.imag()) };
+        if(skip == 0) {
+            std::transform(&s[start], &s[start + length], dest,
+                [](const std::complex<double>& v) -> std::complex<float> {
+                    return { static_cast<float>(v.real()) , static_cast<float>(v.imag()) };
+                }
+            );
+        } else {
+            for(size_t in = 0, out = 0; out < length; in += (skip+1), out++)
+            {
+                dest[out] = std::complex<float>(static_cast<float>(s[start+in].real()), static_cast<float>(s[start+in].imag()));
             }
-        );
+        }
     }
 };
 
@@ -74,14 +89,22 @@ public:
         return sizeof(std::complex<int32_t>);
     }
 
-    void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) override {
+    void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) override {
         auto s = reinterpret_cast<const std::complex<int32_t>*>(src);
-        std::transform(&s[start], &s[start + length], dest,
-            [](const std::complex<int32_t>& v) -> std::complex<float> {
-                const float k = 1.0f / 2147483648.0f;
-                return { v.real() * k, v.imag() * k };
+        if(skip == 0) {
+            std::transform(&s[start], &s[start + length], dest,
+                [](const std::complex<int32_t>& v) -> std::complex<float> {
+                    const float k = 1.0f / 2147483648.0f;
+                    return { v.real() * k, v.imag() * k };
+                }
+            );
+        } else {
+            const float k = 1.0f / 2147483648.0f;
+            for(size_t in = 0, out = 0; out < length; in += (skip+1), out++)
+            {
+                dest[out] = std::complex<float>(s[start+in].real()*k, s[start+in].imag()*k);
             }
-        );
+        }
     }
 };
 
@@ -91,14 +114,22 @@ public:
         return sizeof(std::complex<int16_t>);
     }
 
-    void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) override {
+    void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) override {
         auto s = reinterpret_cast<const std::complex<int16_t>*>(src);
-        std::transform(&s[start], &s[start + length], dest,
-            [](const std::complex<int16_t>& v) -> std::complex<float> {
-                const float k = 1.0f / 32768.0f;
-                return { v.real() * k, v.imag() * k };
+        if(skip == 0) {
+            std::transform(&s[start], &s[start + length], dest,
+                [](const std::complex<int16_t>& v) -> std::complex<float> {
+                    const float k = 1.0f / 32768.0f;
+                    return { v.real() * k, v.imag() * k };
+                }
+            );
+        } else {
+            const float k = 1.0f / 32768.0f;
+            for(size_t in = 0, out = 0; out < length; in += (skip+1), out++)
+            {
+                dest[out] = std::complex<float>(s[start+in].real()*k, s[start+in].imag()*k);
             }
-        );
+        }
     }
 };
 
@@ -108,14 +139,22 @@ public:
         return sizeof(std::complex<int8_t>);
     }
 
-    void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) override {
+    void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) override {
         auto s = reinterpret_cast<const std::complex<int8_t>*>(src);
-        std::transform(&s[start], &s[start + length], dest,
-            [](const std::complex<int8_t>& v) -> std::complex<float> {
-                const float k = 1.0f / 128.0f;
-                return { v.real() * k, v.imag() * k };
+        if(skip == 0) {
+            std::transform(&s[start], &s[start + length], dest,
+                [](const std::complex<int8_t>& v) -> std::complex<float> {
+                    const float k = 1.0f / 128.0f;
+                    return { v.real() * k, v.imag() * k };
+                }
+            );
+        } else {
+            const float k = 1.0f / 128.0f;
+            for(size_t in = 0, out = 0; out < length; in += (skip+1), out++)
+            {
+                dest[out] = std::complex<float>(s[start+in].real()*k, s[start+in].imag()*k);
             }
-        );
+        }
     }
 };
 
@@ -125,14 +164,22 @@ public:
         return sizeof(std::complex<uint8_t>);
     }
 
-    void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) override {
+    void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) override {
         auto s = reinterpret_cast<const std::complex<uint8_t>*>(src);
-        std::transform(&s[start], &s[start + length], dest,
-            [](const std::complex<uint8_t>& v) -> std::complex<float> {
-                const float k = 1.0f / 128.0f;
-                return { (v.real() - 127.4f) * k, (v.imag() - 127.4f) * k };
+        if(skip == 0) {
+            std::transform(&s[start], &s[start + length], dest,
+                [](const std::complex<uint8_t>& v) -> std::complex<float> {
+                    const float k = 1.0f / 128.0f;
+                    return { (v.real() - 127.4f) * k, (v.imag() - 127.4f) * k };
+                }
+            );
+        } else {
+            const float k = 1.0f / 128.0f;
+            for(size_t in = 0, out = 0; out < length; in += (skip+1), out++)
+            {
+                dest[out] = std::complex<float>((s[start+in].real()-127.4f)*k, (s[start+in].imag()-127.4f)*k);
             }
-        );
+        }
     }
 };
 
@@ -142,13 +189,21 @@ public:
         return sizeof(float);
     }
 
-    void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) override {
+    void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) override {
         auto s = reinterpret_cast<const float*>(src);
-        std::transform(&s[start], &s[start + length], dest,
-            [](const float& v) -> std::complex<float> {
-                return {v, 0.0f};
+        if(skip == 0) {
+            std::transform(&s[start], &s[start + length], dest,
+                [](const float& v) -> std::complex<float> {
+                    return {v, 0.0f};
+                }
+            );
+        } else {
+            for(size_t in = 0, out = 0; out < length; in += (skip+1), out++)
+            {
+                dest[out] = std::complex<float>( s[start+in], 0.0f);
             }
-        );
+        }
+
     }
 };
 
@@ -158,13 +213,20 @@ public:
         return sizeof(double);
     }
 
-    void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) override {
+    void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) override {
         auto s = reinterpret_cast<const double*>(src);
-        std::transform(&s[start], &s[start + length], dest,
-            [](const double& v) -> std::complex<float> {
-                return {static_cast<float>(v), 0.0f};
+        if(skip == 0) {
+            std::transform(&s[start], &s[start + length], dest,
+                [](const double& v) -> std::complex<float> {
+                    return {static_cast<float>(v), 0.0f};
+                }
+            );
+        } else {
+            for(size_t in = 0, out = 0; out < length; in += (skip+1), out++)
+            {
+                dest[out] = std::complex<float>(static_cast<float>(s[start+in]), 0.0f);
             }
-        );
+        }
     }
 };
 
@@ -174,14 +236,22 @@ public:
         return sizeof(int16_t);
     }
 
-    void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) override {
+    void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) override {
         auto s = reinterpret_cast<const int16_t*>(src);
-        std::transform(&s[start], &s[start + length], dest,
-            [](const int16_t& v) -> std::complex<float> {
-                const float k = 1.0f / 32768.0f;
-                return { v * k, 0.0f };
+        if(skip == 0) {
+            std::transform(&s[start], &s[start + length], dest,
+                [](const int16_t& v) -> std::complex<float> {
+                    const float k = 1.0f / 32768.0f;
+                    return { v * k, 0.0f };
+                }
+            );
+        } else {
+            const float k = 1.0f / 32768.0f;
+            for(size_t in = 0, out = 0; out < length; in += (skip+1), out++)
+            {
+                dest[out] = std::complex<float>(s[start+in]*k, 0.0f);
             }
-        );
+        }
     }
 };
 
@@ -191,14 +261,22 @@ public:
         return sizeof(int8_t);
     }
 
-    void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) override {
+    void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) override {
         auto s = reinterpret_cast<const int8_t*>(src);
-        std::transform(&s[start], &s[start + length], dest,
-            [](const int8_t& v) -> std::complex<float> {
-                const float k = 1.0f / 128.0f;
-                return { v * k, 0.0f };
+        if(skip == 0) {
+            std::transform(&s[start], &s[start + length], dest,
+                [](const int8_t& v) -> std::complex<float> {
+                    const float k = 1.0f / 128.0f;
+                    return { v * k, 0.0f };
+                }
+            );
+        } else {
+            const float k = 1.0f / 128.0f;
+            for(size_t in = 0, out = 0; out < length; in += (skip+1), out++)
+            {
+                dest[out] = std::complex<float>(s[start+in]*k, 0.0f);
             }
-        );
+        }
     }
 };
 
@@ -208,14 +286,22 @@ public:
         return sizeof(uint8_t);
     }
 
-    void copyRange(const void* const src, size_t start, size_t length, std::complex<float>* const dest) override {
+    void copyRange(const void* const src, size_t start, size_t length, size_t skip, std::complex<float>* const dest) override {
         auto s = reinterpret_cast<const uint8_t*>(src);
-        std::transform(&s[start], &s[start + length], dest,
-            [](const uint8_t& v) -> std::complex<float> {
-                const float k = 1.0f / 128.0f;
-                return { (v - 127.4f) * k, 0 };
+        if(skip == 0) {
+            std::transform(&s[start], &s[start + length], dest,
+                [](const uint8_t& v) -> std::complex<float> {
+                    const float k = 1.0f / 128.0f;
+                    return { (v - 127.4f) * k, 0 };
+                }
+            );
+        } else {
+            const float k = 1.0f / 128.0f;
+            for(size_t in = 0, out = 0; out < length; in += (skip+1), out++)
+            {
+                dest[out] = std::complex<float>((s[start+in]-127.4f)*k, 0.0f);
             }
-        );
+        }
     }
 };
 
@@ -436,7 +522,7 @@ void InputSource::openFile(const char *filename)
     }
 
     auto size = file->size();
-    sampleCount = size / sampleAdapter->sampleSize();
+    sampleCount = size / (sampleAdapter->sampleSize() * nbChannels);
 
     auto data = file->map(0, size);
     if (data == nullptr)
@@ -458,7 +544,12 @@ void InputSource::setSampleRate(double rate)
 
 void InputSource::setNbChannels(unsigned int n)
 {
+    std::cout << "Input source, number of channels set to n=" << n << std::endl;
     nbChannels = n;
+    if(inputFile != nullptr) {
+        auto size = inputFile->size();
+        sampleCount = size / (sampleAdapter->sampleSize() * nbChannels);
+    }
     invalidate();
 }
 
@@ -467,7 +558,12 @@ double InputSource::rate()
     return sampleRate;
 }
 
-std::unique_ptr<std::complex<float>[]> InputSource::getSamples(size_t start, size_t length)
+unsigned int InputSource::getNbChannels()
+{
+    return nbChannels;
+}
+
+std::unique_ptr<std::complex<float>[]> InputSource::getSamples(size_t start, size_t length, unsigned int channel)
 {
     if (inputFile == nullptr)
         return nullptr;
@@ -481,8 +577,11 @@ std::unique_ptr<std::complex<float>[]> InputSource::getSamples(size_t start, siz
     if (start + length > sampleCount)
         return nullptr;
 
+    if (channel > nbChannels)
+        return nullptr;
+
     auto dest = std::make_unique<std::complex<float>[]>(length);
-    sampleAdapter->copyRange(mmapData, start, length, dest.get());
+    sampleAdapter->copyRange(mmapData, start + channel, length, nbChannels-1, dest.get());
 
     return dest;
 }

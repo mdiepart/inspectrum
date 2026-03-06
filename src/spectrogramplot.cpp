@@ -41,6 +41,7 @@ SpectrogramPlot::SpectrogramPlot(std::shared_ptr<SampleSource<std::complex<float
     powerMin = -50.0f;
     sampleRate = 0;
     nbChannels = 1;
+    channel = 1;
     frequencyScaleEnabled = false;
     sigmfAnnotationsEnabled = true;
 
@@ -295,7 +296,7 @@ void SpectrogramPlot::getLine(float *dest, size_t sample)
         // of the spectrogram with large zooms and FFT sizes).
         const auto first_sample = std::max(static_cast<ssize_t>(sample) - fftSize / 2,
                         static_cast<ssize_t>(0));
-        auto buffer = inputSource->getSamples(first_sample, fftSize);
+        auto buffer = inputSource->getSamples(first_sample, fftSize, channel);
         if (buffer == nullptr) {
             auto neg_infinity = -1 * std::numeric_limits<float>::infinity();
             for (int i = 0; i < fftSize; i++, dest++)
@@ -420,6 +421,12 @@ void SpectrogramPlot::setSampleRate(double rate)
 void SpectrogramPlot::setNbChannels(unsigned int n)
 {
     nbChannels = n;
+}
+
+void SpectrogramPlot::setChannel(unsigned int n)
+{
+    if(n < nbChannels)
+        channel = n;
 }
 
 void SpectrogramPlot::enableScales(bool enabled)

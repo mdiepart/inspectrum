@@ -69,8 +69,8 @@ protected:
 private:
     Cursors cursors;
     SampleSource<std::complex<float>> *mainSampleSource = nullptr;
-    SpectrogramPlot *spectrogramPlot = nullptr;
-    std::vector<std::unique_ptr<Plot>> plots;
+    std::vector<std::shared_ptr<SpectrogramPlot>> spectrogramPlots;
+    std::vector<std::shared_ptr<Plot>> plots;
     range_t<size_t> viewRange;
     range_t<size_t> selectedSamples;
     int zoomPos;
@@ -88,6 +88,8 @@ private:
     bool annotationCommentsEnabled;
 
     void addPlot(Plot *plot);
+    void addPlot(std::shared_ptr<Plot> plot);
+    void delPlot(Plot *plot);
     void emitTimeSelection();
     void extractSymbols(std::shared_ptr<AbstractSampleSource> src, bool toClipboard);
     void exportSamples(std::shared_ptr<AbstractSampleSource> src);

@@ -34,11 +34,11 @@ SampleBuffer<Tin, Tout>::~SampleBuffer()
 }
 
 template <typename Tin, typename Tout>
-std::unique_ptr<Tout[]> SampleBuffer<Tin, Tout>::getSamples(size_t start, size_t length)
+std::unique_ptr<Tout[]> SampleBuffer<Tin, Tout>::getSamples(size_t start, size_t length, unsigned int channel)
 {
     // TODO: base this on the actual history required
     auto history = std::min(start, (size_t)256);
-    auto samples = src->getSamples(start - history, length + history);
+    auto samples = src->getSamples(start - history, length + history, channel);
     if (samples == nullptr)
         return nullptr;
 

@@ -22,6 +22,7 @@
 #include <QPixmapCache>
 #include <QRubberBand>
 #include <sstream>
+#include <iostream>
 
 #include "mainwindow.h"
 #include "util.h"
@@ -105,6 +106,7 @@ void MainWindow::openFile(QString fileName)
 void MainWindow::invalidateEvent()
 {
     plots->setSampleRate(input->rate());
+    plots->setNbChannels(input->getNbChannels());
 
     // Only update the text box if it is not already representing
     // the current value. Otherwise the cursor might jump or the
@@ -131,20 +133,19 @@ void MainWindow::setSampleRate(double rate)
     dock->sampleRate->setText(QString::number(rate));
 }
 
-void MainWindow::setNbChannels(QString n)
-{
-    auto nbChannels = n.toUInt();
-    input->setNbChannels(nbChannels);
-    plots->setNbChannels(nbChannels);
-
-    // Save the sample rate in settings as we're likely to be opening the same file across multiple runs
-    QSettings settings;
-    settings.setValue("NbChannels", nbChannels);
-}
-
 void MainWindow::setNbChannels(unsigned int n)
 {
-    dock->nbChannels->setValue(n);
+    input->setNbChannels(n);
+    plots->setNbChannels(n);
+
+    // Save the number of channels in settings as we're likely to be opening the same file across multiple runs
+    QSettings settings;
+    settings.setValue("NbChannels", n);
+}
+
+void MainWindow::setNbChannels(QString n)
+{
+    dock->nbChannels->setValue(n.toUInt());
 }
 
 void MainWindow::setFormat(QString fmt)
